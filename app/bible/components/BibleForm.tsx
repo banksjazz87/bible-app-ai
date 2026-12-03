@@ -25,6 +25,7 @@ export default function BibleForm({ updateNeededChapter, submitHandler, updateBo
 	const [viableChapters, setViableChapters] = useState<SelectFields[]>([{ value: "1", text: "1" }]);
 	const [verses, setVerses] = useState<SelectFields[]>([{ text: "1", value: "1" }]);
 	const [startVerse, setStartVerse] = useState<number>(0);
+	const [initLoadComplete, setInitLoadComplete] = useState<boolean>(false);
 
 	//Update the viable chapters when the testament or book update.
 	// useEffect((): void => {
@@ -113,7 +114,7 @@ export default function BibleForm({ updateNeededChapter, submitHandler, updateBo
 	const updateBibleData = useEffectEvent((): void => {
 		setBibleForm({
 			...bibleForm,
-			version: returnSearchParamValues("bible-version"),
+			version: returnSearchParamValues("version"),
 			book: returnSearchParamValues("book"),
 			chapter: getLastFromParam(returnSearchParamValues("chapter")),
 			startVerse: getLastFromParam(returnSearchParamValues("startVerse")),
@@ -142,6 +143,8 @@ export default function BibleForm({ updateNeededChapter, submitHandler, updateBo
 		}
 	};
 
+	const updateInitLoad = useEffectEvent(() => setInitLoadComplete(true));
+
 	useEffect((): void => {
 		const book = returnSearchParamValues("book");
 		const version = returnSearchParamValues("version");
@@ -160,6 +163,7 @@ export default function BibleForm({ updateNeededChapter, submitHandler, updateBo
 		}
 
 		if (allDataPresent && formRef.current) {
+			console.log("LOADING METHODS FIRED!!!");
 			updateBibleData();
 			fetchBibleVersionById(version);
 			fetchBooks(version);
@@ -167,21 +171,28 @@ export default function BibleForm({ updateNeededChapter, submitHandler, updateBo
 			fetchVerses(version, book, chapter);
 			formRef.current.requestSubmit();
 		}
+
+		updateInitLoad();
 	}, []);
 
 	//Retrieve the selected chapter, we're getting the full chapter to determine the verses that can be selected.
 	useEffect((): void => {
 		const allDataPresent = bibleForm.chapter.length > 0 && bibleForm.book.length > 0 && bibleForm.version.length > 0;
 		if (allDataPresent) {
-			fetchVerses(bibleForm.version, bibleForm.book, bibleForm.chapter);
 			fetchBibleVersionById(bibleForm.version);
 			fetchBooks(bibleForm.version);
 			fetchChapters(bibleForm.version, bibleForm.book);
 			fetchVerses(bibleForm.version, bibleForm.book, bibleForm.chapter);
-			const selectedBook = getBookFullName(books, bibleForm.book);
-			updateBookName(selectedBook ? selectedBook : bibleForm.book);
 		}
-	}, [bibleForm]);
+	}, [bibleForm.chapter]);
+
+	useEffect(() => {
+		if (books.length > 1) {
+			const book = returnSearchParamValues("book");
+			const selectedBook = getBookFullName(books, book);
+			updateBookName(selectedBook ? selectedBook : book);
+		}
+	}, [books, bibleForm.book])
 
 	//Get valid chapters for the selected book, and version.
 	useEffect((): void => {
@@ -230,7 +241,6 @@ export default function BibleForm({ updateNeededChapter, submitHandler, updateBo
 				>
 					<div className="flex flex-col gap-4">
 						<p>{`Max requests: ${loggedInDetails.maxRequests}`}</p>
-						<p>{`Start verse: ${startVerse}`}</p>
 						<h2 className="font-bold text-xl">Select your options:</h2>
 						<Options
 							options={bibleVersions}

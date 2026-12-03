@@ -149,6 +149,8 @@ export function getBookFullName(data: SelectFields[], bookID: string) {
 		}
 	});
 	if (!match) return;
+	console.log("BOOK ID = ", bookID);
+	console.log(data);
 	return match[0].text;
 }
 
