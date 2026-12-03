@@ -192,14 +192,12 @@ export default function BibleForm({ updateNeededChapter, submitHandler, updateBo
 			const selectedBook = getBookFullName(books, book);
 			updateBookName(selectedBook ? selectedBook : book);
 		}
-	}, [books, bibleForm.book])
 
-	//Get valid chapters for the selected book, and version.
-	useEffect((): void => {
 		if (bibleForm.version.length > 0 && bibleForm.book.length > 0) {
 			fetchChapters(bibleForm.version, bibleForm.book);
 		}
-	}, [bibleForm.book]);
+	}, [bibleForm.book])
+
 
 	//Retrieves the different bible versions
 	useEffect(() => {
