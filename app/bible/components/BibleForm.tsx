@@ -35,6 +35,40 @@ export default function BibleForm({ updateNeededChapter, submitHandler, updateBo
 	// 	}
 	// }, [bibleForm.book]);
 
+	const fetchBibleVersions = useEffectEvent(async (): Promise<void> => {
+		const bibleList = await getBibles();
+		getBibles()
+			.then((data) => {
+				if (!data) return;
+				const selectBibles = BibleVersions;
+				if (bibleList) {
+					const list: SelectFields[] = [{ value: "", text: "" }];
+					const keys: string[] = [];
+					const currentVersion = searchParams.get("version");
+					data.data.forEach((x: Bible) => {
+						if (selectBibles.indexOf(x.abbreviation) > -1 && keys.indexOf(x.abbreviation) === -1) {
+							list.push({
+								value: x.id,
+								text: x.name,
+							});
+							keys.push(x.abbreviation);
+						}
+
+						if (currentVersion && currentVersion === x.id) {
+							// selectChangeHandler("version", x.id);
+							setBibleForm({ ...bibleForm, version: x.id });
+						}
+					});
+					list.shift();
+					setBibleVersions(list);
+				}
+			})
+			.catch((e: unknown) => console.error(`The following error occurred in fetching the bible versions: ${e instanceof Error && e.message}`))
+			.finally(() => {
+				return
+			});
+	});
+
 	const fetchVerses = (version: string, book: string, chapter: string): void => {
 		retrieveBibleChapter(version, book, chapter)
 			.then((data: BibleAPIDataResponse<VersesObject> | undefined): void => {
@@ -143,9 +177,14 @@ export default function BibleForm({ updateNeededChapter, submitHandler, updateBo
 		}
 	};
 
-	const updateInitLoad = useEffectEvent(() => setInitLoadComplete(true));
+	const completeInitLoad = useEffectEvent(() => setInitLoadComplete(true));
+	const resetInitLoad = useEffectEvent((): void => setInitLoadComplete(false));
 
+	//Only fires if all data is present within the URL based on the URL.
 	useEffect((): void => {
+
+		fetchBibleVersions();
+		
 		const book = returnSearchParamValues("book");
 		const version = returnSearchParamValues("version");
 		const chapter = returnSearchParamValues("chapter");
@@ -163,17 +202,42 @@ export default function BibleForm({ updateNeededChapter, submitHandler, updateBo
 		}
 
 		if (allDataPresent && formRef.current) {
-			console.log("LOADING METHODS FIRED!!!");
 			updateBibleData();
 			fetchBibleVersionById(version);
 			fetchBooks(version);
 			fetchChapters(version, book);
 			fetchVerses(version, book, chapter);
 			formRef.current.requestSubmit();
-		}
+		} 
 
-		updateInitLoad();
+		completeInitLoad();
 	}, []);
+
+	useEffect((): void => {
+		if (!initLoadComplete) return;
+
+		//Loop over form data to verify all fields are present
+		let allDataPresent = true;
+		Object.values(bibleForm).forEach((value: string) => {
+			if (value.length === 0) {
+				allDataPresent = false;
+			}
+		});
+
+		if (!allDataPresent) return;
+
+		fetchBibleVersionById(bibleForm.version);
+		fetchBooks(bibleForm.version);
+		fetchChapters(bibleForm.version, bibleForm.book);
+		fetchVerses(bibleForm.version, bibleForm.book, bibleForm.chapter);
+
+		const book = returnSearchParamValues("book");
+		const selectedBook = getBookFullName(books, book);
+		updateBookName(selectedBook ? selectedBook : book);
+		fetchChapters(bibleForm.version, bibleForm.book);
+
+		resetInitLoad();
+	}, [bibleForm, initLoadComplete]);
 
 	//Retrieve the selected chapter, we're getting the full chapter to determine the verses that can be selected.
 	useEffect((): void => {
@@ -186,48 +250,17 @@ export default function BibleForm({ updateNeededChapter, submitHandler, updateBo
 		}
 	}, [bibleForm.chapter]);
 
-	useEffect(() => {
-		if (books.length > 1) {
-			const book = returnSearchParamValues("book");
-			const selectedBook = getBookFullName(books, book);
-			updateBookName(selectedBook ? selectedBook : book);
-		}
+	// useEffect(() => {
+	// 	if (books.length > 1) {
+	// 		const book = returnSearchParamValues("book");
+	// 		const selectedBook = getBookFullName(books, book);
+	// 		updateBookName(selectedBook ? selectedBook : book);
+	// 	}
 
-		if (bibleForm.version.length > 0 && bibleForm.book.length > 0) {
-			fetchChapters(bibleForm.version, bibleForm.book);
-		}
-	}, [bibleForm.book])
-
-
-	//Retrieves the different bible versions
-	useEffect(() => {
-		async function getBibleVersionData() {
-			const bibleList = await getBibles();
-			const selectBibles = BibleVersions;
-			if (bibleList) {
-				const list: SelectFields[] = [{ value: "", text: "" }];
-				const keys: string[] = [];
-				const currentVersion = searchParams.get("version");
-				bibleList.data.forEach((x: Bible) => {
-					if (selectBibles.indexOf(x.abbreviation) > -1 && keys.indexOf(x.abbreviation) === -1) {
-						list.push({
-							value: x.id,
-							text: x.name,
-						});
-						keys.push(x.abbreviation);
-					}
-
-					if (currentVersion && currentVersion === x.id) {
-						// selectChangeHandler("version", x.id);
-						setBibleForm({ ...bibleForm, version: x.id });
-					}
-				});
-				list.shift();
-				setBibleVersions(list);
-			}
-		}
-		getBibleVersionData();
-	}, []);
+	// 	if (bibleForm.version.length > 0 && bibleForm.book.length > 0) {
+	// 		fetchChapters(bibleForm.version, bibleForm.book);
+	// 	}
+	// }, [bibleForm.book])
 
 	return (
 		<div className="border-slate-800 border rounded-md p-5">
