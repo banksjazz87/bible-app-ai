@@ -81,7 +81,6 @@ export default function BibleForm({ updateNeededChapter, submitHandler, updateBo
 						text: textValue.toString(),
 					};
 				});
-				console.log("verses here ", verses);
 				setVerses(verses);
 			})
 			.catch((e: unknown) => console.warn("The following error occurred while updating the verse data ", e))
@@ -150,9 +149,12 @@ export default function BibleForm({ updateNeededChapter, submitHandler, updateBo
 			...bibleForm,
 			version: returnSearchParamValues("version"),
 			book: returnSearchParamValues("book"),
-			chapter: getLastFromParam(returnSearchParamValues("chapter")),
-			startVerse: getLastFromParam(returnSearchParamValues("startVerse")),
-			endVerse: getLastFromParam(returnSearchParamValues("endVerse")),
+			// chapter: getLastFromParam(returnSearchParamValues("chapter")),
+			// startVerse: getLastFromParam(returnSearchParamValues("startVerse")),
+			// endVerse: getLastFromParam(returnSearchParamValues("endVerse")),
+			chapter: returnSearchParamValues("chapter"),
+			startVerse: returnSearchParamValues("startVerse"),
+			endVerse: returnSearchParamValues("endVerse"),
 		});
 	});
 
@@ -184,7 +186,7 @@ export default function BibleForm({ updateNeededChapter, submitHandler, updateBo
 	useEffect((): void => {
 
 		fetchBibleVersions();
-		
+
 		const book = returnSearchParamValues("book");
 		const version = returnSearchParamValues("version");
 		const chapter = returnSearchParamValues("chapter");
@@ -202,6 +204,8 @@ export default function BibleForm({ updateNeededChapter, submitHandler, updateBo
 		}
 
 		if (allDataPresent && formRef.current) {
+
+			console.log('Fire init load ', chapter);
 			updateBibleData();
 			fetchBibleVersionById(version);
 			fetchBooks(version);
@@ -226,12 +230,16 @@ export default function BibleForm({ updateNeededChapter, submitHandler, updateBo
 
 		if (!allDataPresent) return;
 
+		console.log('SECONDARY Load ', bibleForm.chapter);
+
+
 		fetchBibleVersionById(bibleForm.version);
 		fetchBooks(bibleForm.version);
 		fetchChapters(bibleForm.version, bibleForm.book);
 		fetchVerses(bibleForm.version, bibleForm.book, bibleForm.chapter);
 
-		const book = returnSearchParamValues("book");
+		// const book = returnSearchParamValues("book");
+		const book = bibleForm.book;
 		const selectedBook = getBookFullName(books, book);
 		updateBookName(selectedBook ? selectedBook : book);
 		fetchChapters(bibleForm.version, bibleForm.book);
@@ -250,17 +258,19 @@ export default function BibleForm({ updateNeededChapter, submitHandler, updateBo
 		}
 	}, [bibleForm.chapter]);
 
-	// useEffect(() => {
-	// 	if (books.length > 1) {
-	// 		const book = returnSearchParamValues("book");
-	// 		const selectedBook = getBookFullName(books, book);
-	// 		updateBookName(selectedBook ? selectedBook : book);
-	// 	}
+	useEffect(() => {
+		if (books.length > 1) {
+			// const book = returnSearchParamValues("book");
 
-	// 	if (bibleForm.version.length > 0 && bibleForm.book.length > 0) {
-	// 		fetchChapters(bibleForm.version, bibleForm.book);
-	// 	}
-	// }, [bibleForm.book])
+			const book = bibleForm.book;
+			const selectedBook = getBookFullName(books, book);
+			updateBookName(selectedBook ? selectedBook : book);
+		}
+
+		if (bibleForm.version.length > 0 && bibleForm.book.length > 0) {
+			fetchChapters(bibleForm.version, bibleForm.book);
+		}
+	}, [bibleForm.book])
 
 	return (
 		<div className="border-slate-800 border rounded-md p-5">
@@ -309,7 +319,8 @@ export default function BibleForm({ updateNeededChapter, submitHandler, updateBo
 							options={viableChapters}
 							optionsID="chapter"
 							placeholderText="Select Chapter"
-							selectedValue={getSelectTextValue("chapter", viableChapters, returnSearchParamValues)}
+							// selectedValue={getSelectTextValue("chapter", viableChapters, returnSearchParamValues)}
+							selectedValue={returnSearchParamValues('chapter')}
 						/>
 
 						<Options

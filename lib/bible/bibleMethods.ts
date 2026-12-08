@@ -55,7 +55,8 @@ export async function getBibles(): Promise<BibleResponse<Bible[]> | undefined> {
 // }
 
 export async function retrieveBibleChapter(version: string, book: string, chapterID: string): Promise<BibleAPIDataResponse<VersesObject> | undefined> {
-	const url = `${process.env.NEXT_PUBLIC_BIBLE_URL}/bibles/${version}/chapters/${chapterID}/verses`;
+	const url = `${process.env.NEXT_PUBLIC_BIBLE_URL}/bibles/${version}/chapters/${chapterID}`;
+	console.log('chapter response url ', url);
 	try {
 		const verses: Response = await fetch(url, {
 			headers: {
@@ -63,6 +64,7 @@ export async function retrieveBibleChapter(version: string, book: string, chapte
 			},
 		});
 		const verseJSON: BibleAPIDataResponse<VersesObject> = await verses.json();
+		console.log('Verses from bible chapter ', verseJSON);
 		return verseJSON;
 	} catch (e: unknown) {
 		console.warn("The following error occurred ", e);
