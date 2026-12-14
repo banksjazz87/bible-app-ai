@@ -308,24 +308,29 @@ export interface BooksWithChapters {
 }
 
 export interface BibleChapterObject {
-	id: string;
-	bibleId: string;
-	number: string;
-	bookId: string;
-	content: string;
-	reference: string;
-	verseCount: number;
-	next: {
+	data: {
 		id: string;
-		bookId: string;
+		bibleId: string;
 		number: string;
-	};
-	previous: {
-		id: string;
 		bookId: string;
-		number: string;
-	};
-	copyright: string;
+		content: string;
+		reference: string;
+		verseCount: number;
+		next: {
+			id: string;
+			bookId: string;
+			number: string;
+		};
+		previous: {
+			id: string;
+			bookId: string;
+			number: string;
+		};
+		copyright: string;
+	}, 
+	meta: {
+		fumsToken: string;
+	}
 }
 
 export interface VersesObject {

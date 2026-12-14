@@ -71,17 +71,20 @@ export default function BibleForm({ updateNeededChapter, submitHandler, updateBo
 
 	const fetchVerses = (version: string, book: string, chapter: string): void => {
 		retrieveBibleChapter(version, book, chapter)
-			.then((data: BibleAPIDataResponse<VersesObject> | undefined): void => {
+			.then((data: BibleChapterObject | undefined): void => {
 				if (!data) return;
-				const verses = data.data.map((x: VersesObject, y: number): SelectFields => {
-					const textValue = y + 1;
 
-					return {
-						value: x.id,
-						text: textValue.toString(),
+				const verseCount = data.data.verseCount;
+				const verseOptions = [];
+				for (let i = 0; i < verseCount; i++) {
+					const value = i + 1;
+					verseOptions[i] = {
+						value: value.toString(),
+						text: value.toString(),
 					};
-				});
-				setVerses(verses);
+				}
+				console.log("Verse data here: ", data);
+				setVerses(verseOptions);
 			})
 			.catch((e: unknown) => console.warn("The following error occurred while updating the verse data ", e))
 			.finally(() => {
@@ -121,8 +124,8 @@ export default function BibleForm({ updateNeededChapter, submitHandler, updateBo
 				}
 				const chapterData: SelectFields[] = data.data.map((x: BibleChapterObject) => {
 					return {
-						value: x.id,
-						text: x.number,
+						value: x.data.id,
+						text: x.data.number,
 					};
 				});
 

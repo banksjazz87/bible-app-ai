@@ -54,7 +54,7 @@ export async function getBibles(): Promise<BibleResponse<Bible[]> | undefined> {
 // 	}
 // }
 
-export async function retrieveBibleChapter(version: string, book: string, chapterID: string): Promise<BibleAPIDataResponse<VersesObject> | undefined> {
+export async function retrieveBibleChapter(version: string, book: string, chapterID: string): Promise<BibleChapterObject | undefined> {
 	const url = `${process.env.NEXT_PUBLIC_BIBLE_URL}/bibles/${version}/chapters/${chapterID}`;
 	console.log('chapter response url ', url);
 	try {
@@ -63,7 +63,7 @@ export async function retrieveBibleChapter(version: string, book: string, chapte
 				"api-key": `${process.env.NEXT_PUBLIC_BIBLE_API_KEY}`,
 			},
 		});
-		const verseJSON: BibleAPIDataResponse<VersesObject> = await verses.json();
+		const verseJSON: BibleChapterObject = await verses.json();
 		console.log('Verses from bible chapter ', verseJSON);
 		return verseJSON;
 	} catch (e: unknown) {
