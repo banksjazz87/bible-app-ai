@@ -11,6 +11,7 @@ import { useForm } from "react-hook-form";
 import { getChapters, retrieveBibleChapter, convertVerseDataToOptions, getSelectTextValue, getBibles, getBooks, fetchSelectedPassage, fetchBibleVersionById, getLastFromParam, getBookFullName } from "@/lib/bible/bibleMethods";
 import { getUserData } from "@/lib/store/features/account/loginSlice";
 import { useAppSelector } from "@/lib/store/hooks";
+import { C } from "react-svg-credit-card-payment-icons/index-DkLv_pZ3";
 
 export default function BibleForm({ updateNeededChapter, submitHandler, updateBookName }: BibleFormProps): JSX.Element {
 	const searchParams = useSearchParams();
@@ -103,7 +104,6 @@ export default function BibleForm({ updateNeededChapter, submitHandler, updateBo
 	const fetchBooks = (bibleVersion: string): void => {
 		getBooks(bibleVersion)
 			.then((data: BibleAPIDataResponse<BooksObject> | undefined) => {
-				console.log("Book data here: ", data);
 				if (!data) {
 					console.warn("Unable to retrieve the book data.");
 					return;
@@ -124,22 +124,26 @@ export default function BibleForm({ updateNeededChapter, submitHandler, updateBo
 	};
 
 	const fetchChapters = (bibleID: string, bookID: string): void => {
-		getChapters(bibleID, bookID)
-			.then((data: BibleAPIDataResponse<BibleChapterObject> | undefined) => {
+		console.log('Fetch chapters is running.');
+		console.log('Init bookID ', bookID);
+		console.log('Init bibleID ', bibleID);
+		
+		getChapters(bibleID, bookID).then((data: BibleAPIDataResponse<BibleChapterObject> | undefined) => {
 				if (!data) {
 					console.warn("Unable to retrieve the chapter data.");
 					return;
 				}
+			console.log('Success', data.data);
 				const chapterData: SelectFields[] = data.data.map((x: BibleChapterObject) => {
 					return {
-						value: x.data.id,
-						text: x.data.number,
+						value: x.id,
+						text: x.number,
 					};
 				});
 
 				console.log("Chapter data: ", chapterData);
 
-				setViableChapters(chapterData);
+				// setViableChapters(chapterData);
 			})
 			.catch((e: unknown) => console.warn(`Error accessing the chapter data: ${e instanceof Error && e.message}`))
 			.finally(() => {
@@ -208,7 +212,7 @@ export default function BibleForm({ updateNeededChapter, submitHandler, updateBo
 		const params = [book, version, chapter, startVerse, endVerse];
 
 		for (let i = 0; i < params.length; i++) {
-			if (params.length === 0) {
+			if (params[i].length === 0) {
 				allDataPresent = false;
 				return;
 			}
@@ -279,6 +283,8 @@ export default function BibleForm({ updateNeededChapter, submitHandler, updateBo
 		}
 
 		if (bibleForm.version.length > 0 && bibleForm.book.length > 0) {
+			console.log('Bible version: ', bibleForm.version);
+			console.log('Bible book selected: ', bibleForm.book);
 			fetchChapters(bibleForm.version, bibleForm.book);
 		}
 	}, [bibleForm.book])

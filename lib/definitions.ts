@@ -238,7 +238,7 @@ export type StripeSessionData = {
  */
 
 export interface BibleResponse<T> {
-	data: T
+	data: T;
 }
 
 export interface Bible {
@@ -294,8 +294,8 @@ export interface BookChapters {
 	bibleId: string;
 	bookId: string;
 	id: string;
-	number: "intro"
-	position: 0
+	number: "intro";
+	position: 0;
 }
 
 export interface BooksWithChapters {
@@ -308,29 +308,11 @@ export interface BooksWithChapters {
 }
 
 export interface BibleChapterObject {
-	data: {
-		id: string;
-		bibleId: string;
-		number: string;
-		bookId: string;
-		content: string;
-		reference: string;
-		verseCount: number;
-		next: {
-			id: string;
-			bookId: string;
-			number: string;
-		};
-		previous: {
-			id: string;
-			bookId: string;
-			number: string;
-		};
-		copyright: string;
-	}, 
-	meta: {
-		fumsToken: string;
-	}
+	id: string;
+	bibleId: string;
+	number: string;
+	bookId: string;
+	reference: string;
 }
 
 export interface VersesObject {
@@ -358,44 +340,44 @@ export interface BiblePassageWithMeta {
 	data: BiblePassage;
 	meta: {
 		fumsToken: string;
-	}
+	};
 }
 
 export interface SingleBibleVersion {
-	id: string,
-    dblId: string,
-    abbreviation: string,
-    abbreviationLocal: string,
-    copyright: string,
-    language: {
-      id: string,
-      name: string,
-      nameLocal: string,
-      script: string,
-      scriptDirection: "LTR" | "RTL"
-    },
-    countries: [
-      {
-        id: string,
-        name: string,
-        nameLocal: string
-      }
-    ],
-    name: string,
-    nameLocal: string,
-    description: string,
-    descriptionLocal: string,
-    info: string,
-    type: Text,
-    updatedAt: string,
-    relatedDbl: string,
-    audioBibles: [
-      {
-        id: string,
-        name: string,
-        nameLocal: string,
-        description: string,
-        descriptionLocal: string
-      }
-    ]
-  }
+	id: string;
+	dblId: string;
+	abbreviation: string;
+	abbreviationLocal: string;
+	copyright: string;
+	language: {
+		id: string;
+		name: string;
+		nameLocal: string;
+		script: string;
+		scriptDirection: "LTR" | "RTL";
+	};
+	countries: [
+		{
+			id: string;
+			name: string;
+			nameLocal: string;
+		},
+	];
+	name: string;
+	nameLocal: string;
+	description: string;
+	descriptionLocal: string;
+	info: string;
+	type: Text;
+	updatedAt: string;
+	relatedDbl: string;
+	audioBibles: [
+		{
+			id: string;
+			name: string;
+			nameLocal: string;
+			description: string;
+			descriptionLocal: string;
+		},
+	];
+}

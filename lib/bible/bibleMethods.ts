@@ -98,6 +98,7 @@ export async function getChapters(bibleID: string, bookID: string): Promise<Bibl
 			},
 		});
 		const data: BibleAPIDataResponse<BibleChapterObject> = await response.json();
+		console.log('Chapter DATA HERE ', data);
 		return data;
 	} catch (e: unknown) {
 		console.warn(e instanceof Error && e.message);
