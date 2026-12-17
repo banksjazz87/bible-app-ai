@@ -71,18 +71,26 @@ export default function BibleForm({ updateNeededChapter, submitHandler, updateBo
 
 	const fetchVerses = (version: string, book: string, chapter: string): void => {
 		retrieveBibleChapter(version, book, chapter)
-			.then((data: BibleChapterObject | undefined): void => {
+			.then((data: VersesObject[] | undefined): void => {
 				if (!data) return;
 
-				const verseCount = data.data.verseCount;
-				const verseOptions = [];
-				for (let i = 0; i < verseCount; i++) {
-					const value = i + 1;
-					verseOptions[i] = {
-						value: value.toString(),
-						text: value.toString(),
-					};
-				}
+				// const verseCount = data.data.verseCount;
+				// const verseOptions = [];
+				// for (let i = 0; i < verseCount; i++) {
+				// 	const value = i + 1;
+				// 	verseOptions[i] = {
+				// 		value: value.toString(),
+				// 		text: value.toString(),
+				// 	};
+				// }
+
+				const verseOptions: SelectFields[] = data.map((x: VersesObject, y: number) => {
+					const count = y + 1;
+					return {
+						value: x.id,
+						text: count.toString()
+					}
+				});
 				console.log("Verse data here: ", data);
 				setVerses(verseOptions);
 			})

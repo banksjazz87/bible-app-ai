@@ -5,7 +5,7 @@ import { ChatThread, APIDataResponse, Verses, ChapterResponse } from "@/lib/defi
 import { GetSingleThread } from "@/lib/data";
 import { Suspense } from "react";
 import { convertDateTime } from "@/lib/utils";
-import { retrieveBibleChapter } from "@/lib/bible/bibleMethods";
+import { fetchSelectedPassage, retrieveBibleChapter } from "@/lib/bible/bibleMethods";
 import BibleVerses from "@/app/bible/components/BibleVerses";
 import DownloadPDFButton from "./components/DownloadPDFButton";
 import LLMNotes from "./components/LLMNotes";
@@ -18,7 +18,8 @@ export default async function Page(props: { params: Promise<{ slug: string }> })
 	const threadJSON: APIDataResponse<ChatThread> = await thread.json();
 	const { thread_name, book, chapter, date_created, start_verse, end_verse, user_notes, llm_notes, bible_version } = threadJSON.data;
 
-	const bibleText = await retrieveBibleChapter(bible_version, book, chapter);
+	// const bibleText = await retrieveBibleChapter(bible_version, book, chapter);
+	const bibleText = await fetchSelectedPassage(bible_version, start_verse, end_verse);
 
 	console.log('Thread data:', llm_notes[1]);
 
@@ -82,11 +83,7 @@ export default async function Page(props: { params: Promise<{ slug: string }> })
 								}
 							>
 								{bibleText && (
-									<BibleVerses
-										versesArray={bibleText.data}
-										startVerse={start_verse}
-										endVerse={end_verse}
-									/>
+									<BibleVerses passageContent={bibleText.data.content} />
 								)}
 							</Suspense>
 						</div>

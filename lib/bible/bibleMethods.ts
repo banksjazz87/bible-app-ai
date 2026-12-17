@@ -54,8 +54,8 @@ export async function getBibles(): Promise<BibleResponse<Bible[]> | undefined> {
 // 	}
 // }
 
-export async function retrieveBibleChapter(version: string, book: string, chapterID: string): Promise<BibleChapterObject | undefined> {
-	const url = `${process.env.NEXT_PUBLIC_BIBLE_URL}/bibles/${version}/chapters/${chapterID}`;
+export async function retrieveBibleChapter(version: string, book: string, chapterID: string): Promise<VersesObject[] | undefined> {
+	const url = `${process.env.NEXT_PUBLIC_BIBLE_URL}/bibles/${version}/chapters/${chapterID}/verses`;
 	console.log('chapter response url ', url);
 	try {
 		const verses: Response = await fetch(url, {
@@ -63,7 +63,7 @@ export async function retrieveBibleChapter(version: string, book: string, chapte
 				"api-key": `${process.env.NEXT_PUBLIC_BIBLE_API_KEY}`,
 			},
 		});
-		const verseJSON: BibleChapterObject = await verses.json();
+		const verseJSON: VersesObject[] = await verses.json();
 		console.log('Verses from bible chapter ', verseJSON);
 		return verseJSON;
 	} catch (e: unknown) {
@@ -176,7 +176,7 @@ export function getSelectTextValue(key: string, selectValues: SelectFields[], se
 }
 
 //This is used for fetching the selected verses
-export async function fetchSelectedPassage(bibleID: string, startVerseID: string, endVerseID: string): Promise<BiblePassageWithMeta | void> {
+export async function fetchSelectedPassage(bibleID: string, startVerseID: string, endVerseID: string): Promise<BiblePassageWithMeta | undefined> {
 	const url = `${process.env.NEXT_PUBLIC_BIBLE_URL}/bibles/${bibleID}/passages/${startVerseID}-${endVerseID}`;
 
 	try {

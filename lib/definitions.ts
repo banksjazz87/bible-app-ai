@@ -334,11 +334,11 @@ export interface BibleChapterObject {
 }
 
 export interface VersesObject {
+	id: string;
+	orgId: string;
 	bibleId: string;
 	bookId: string;
 	chapterId: string;
-	id: string;
-	orgId: string;
 	reference: string;
 }
 

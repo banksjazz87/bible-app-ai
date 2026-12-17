@@ -300,9 +300,6 @@ function PageContent() {
 
 					<div>
 						<BibleVerses
-							versesArray={currentChapterText}
-							startVerse={bibleData.startVerse}
-							endVerse={bibleData.endVerse}
 							passageContent={biblePassage}
 						/>
 						<AIOutput
