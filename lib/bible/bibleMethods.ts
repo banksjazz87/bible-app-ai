@@ -1,29 +1,6 @@
 //Methods used to access bible data.
 import { Verses, SelectFields, BibleResponse, Bible, BibleAPIDataResponse, BooksWithChapters, BibleChapterObject, VersesObject, BiblePassageWithMeta, SingleBibleVersion, BooksObject } from "@/lib/definitions";
-
-//Get the chapters according to the book and testament that are currently selected.
-// export function getChapters(bible: BookAndChapters[], book: string, updateChapters: (fields: SelectFields[]) => void) {
-// 	const numberOfChapters: BookAndChapters[] = bible.filter((x: BookAndChapters) => {
-// 		if (x.value === book) {
-// 			return x;
-// 		}
-// 	});
-
-// 	if (numberOfChapters.length > 0) {
-// 		const allChapters = [];
-// 		for (let i = 0; i < numberOfChapters[0].chapters; i++) {
-// 			const currentValue = i + 1;
-// 			const currentObj = {
-// 				value: currentValue.toString(),
-// 				text: currentValue.toString(),
-// 			};
-// 			allChapters.push(currentObj);
-// 		}
-// 		updateChapters(allChapters);
-// 	} else {
-// 		updateChapters([]);
-// 	}
-// }
+import { BibleAudio } from "../definitions";
 
 export async function getBibles(): Promise<BibleResponse<Bible[]> | undefined> {
 	try {
@@ -42,29 +19,17 @@ export async function getBibles(): Promise<BibleResponse<Bible[]> | undefined> {
 	}
 }
 
-// export async function retrieveBibleChapter(version: string, book: string, chapter: string): Promise<ChapterResponse | undefined> {
-// 	const bookToLower = book.toLowerCase();
-// 	try {
-// 		// const verses: Response = await fetch(`https://cdn.jsdelivr.net/gh/wldeh/bible-api/bibles/${version}/books/${bookToLower}/chapters/${chapter}.json`);
-// 		const verses: Response = await fetch(`${process.env.NEXT_PUBLIC_BIBLE_URL}/bibles/${version}/books/${book}/chapters`);
-// 		const verseJSON: ChapterResponse = await verses.json();
-// 		return verseJSON;
-// 	} catch (e: unknown) {
-// 		console.warn("The following error occurred ", e);
-// 	}
-// }
-
-export async function retrieveBibleChapter(version: string, book: string, chapterID: string): Promise<VersesObject[] | undefined> {
+export async function retrieveBibleChapter(version: string, book: string, chapterID: string): Promise<BibleAPIDataResponse<VersesObject> | undefined> {
 	const url = `${process.env.NEXT_PUBLIC_BIBLE_URL}/bibles/${version}/chapters/${chapterID}/verses`;
-	console.log('chapter response url ', url);
+	console.log("chapter response url ", url);
 	try {
 		const verses: Response = await fetch(url, {
 			headers: {
 				"api-key": `${process.env.NEXT_PUBLIC_BIBLE_API_KEY}`,
 			},
 		});
-		const verseJSON: VersesObject[] = await verses.json();
-		console.log('Verses from bible chapter ', verseJSON);
+		const verseJSON: BibleAPIDataResponse<VersesObject> = await verses.json();
+		console.log("Verses from bible chapter ", verseJSON);
 		return verseJSON;
 	} catch (e: unknown) {
 		console.warn("The following error occurred ", e);
@@ -98,7 +63,7 @@ export async function getChapters(bibleID: string, bookID: string): Promise<Bibl
 			},
 		});
 		const data: BibleAPIDataResponse<BibleChapterObject> = await response.json();
-		console.log('Chapter DATA HERE ', data);
+		console.log("Chapter DATA HERE ", data);
 		return data;
 	} catch (e: unknown) {
 		console.warn(e instanceof Error && e.message);
@@ -189,7 +154,6 @@ export async function fetchSelectedPassage(bibleID: string, startVerseID: string
 
 		const data: BiblePassageWithMeta = await res.json();
 		return data;
-
 	} catch (e: unknown) {
 		console.warn(e instanceof Error && e.message);
 	}
@@ -210,13 +174,12 @@ export async function fetchBibleVersionById(bibleID: string): Promise<BibleAPIDa
 	} catch (e: unknown) {
 		console.warn(e instanceof Error && e.message);
 	}
-
 }
 
 //Used to get the last value from a parameter, this is used for the bible API endpoint that typically appends the chapter and verse data at the end of the string.
 export function getLastFromParam(paramValue: string): string {
-		if (!paramValue) return "1";
-		const arrayOfString = paramValue.split(".");
-		const last = arrayOfString.length - 1;
-		return arrayOfString[last];
-	};
+	if (!paramValue) return "1";
+	const arrayOfString = paramValue.split(".");
+	const last = arrayOfString.length - 1;
+	return arrayOfString[last];
+}

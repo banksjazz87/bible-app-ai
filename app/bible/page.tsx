@@ -270,7 +270,7 @@ function PageContent() {
 					/>
 
 					<div className="flex flex-col gap-4">
-						<h2 className="uppercase font-extrabold text-3xl">{`${bookFullName} ${bibleData.book} ${getLastFromParam(bibleData.chapter)}:${getLastFromParam(bibleData.startVerse)} - ${getLastFromParam(bibleData.endVerse)}`}</h2>
+						<h2 className="uppercase font-extrabold text-3xl">{`${bookFullName} ${getLastFromParam(bibleData.chapter)}:${getLastFromParam(bibleData.startVerse)} - ${getLastFromParam(bibleData.endVerse)}`}</h2>
 
 						<div className="flex flex-row flex-start gap-2" data-html2canvas-ignore>
 							<Button

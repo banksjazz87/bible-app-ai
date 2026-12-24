@@ -66,33 +66,23 @@ export default function BibleForm({ updateNeededChapter, submitHandler, updateBo
 			})
 			.catch((e: unknown) => console.error(`The following error occurred in fetching the bible versions: ${e instanceof Error && e.message}`))
 			.finally(() => {
-				return
+				return;
 			});
 	});
 
 	const fetchVerses = (version: string, book: string, chapter: string): void => {
 		retrieveBibleChapter(version, book, chapter)
-			.then((data: VersesObject[] | undefined): void => {
+			.then((data: BibleAPIDataResponse<VersesObject> | undefined): void => {
 				if (!data) return;
 
-				// const verseCount = data.data.verseCount;
-				// const verseOptions = [];
-				// for (let i = 0; i < verseCount; i++) {
-				// 	const value = i + 1;
-				// 	verseOptions[i] = {
-				// 		value: value.toString(),
-				// 		text: value.toString(),
-				// 	};
-				// }
-
-				const verseOptions: SelectFields[] = data.map((x: VersesObject, y: number) => {
+				const verseOptions: SelectFields[] = data.data.map((x: VersesObject, y: number) => {
 					const count = y + 1;
 					return {
 						value: x.id,
-						text: count.toString()
-					}
+						text: count.toString(),
+					};
 				});
-				console.log("Verse data here: ", data);
+
 				setVerses(verseOptions);
 			})
 			.catch((e: unknown) => console.warn("The following error occurred while updating the verse data ", e))
@@ -124,26 +114,28 @@ export default function BibleForm({ updateNeededChapter, submitHandler, updateBo
 	};
 
 	const fetchChapters = (bibleID: string, bookID: string): void => {
-		console.log('Fetch chapters is running.');
-		console.log('Init bookID ', bookID);
-		console.log('Init bibleID ', bibleID);
-		
-		getChapters(bibleID, bookID).then((data: BibleAPIDataResponse<BibleChapterObject> | undefined) => {
+		console.log("Fetch chapters is running.");
+		console.log("Init bookID ", bookID);
+		console.log("Init bibleID ", bibleID);
+
+		getChapters(bibleID, bookID)
+			.then((data: BibleAPIDataResponse<BibleChapterObject> | undefined) => {
 				if (!data) {
 					console.warn("Unable to retrieve the chapter data.");
 					return;
 				}
-			console.log('Success', data.data);
-				const chapterData: SelectFields[] = data.data.map((x: BibleChapterObject) => {
+				console.log("Success", data.data);
+				const chapterData: SelectFields[] = data.data.map((x: BibleChapterObject, y: number) => {
+					const chapterNumber = y.toString();
 					return {
 						value: x.id,
-						text: x.number,
+						text: chapterNumber,
 					};
 				});
 
-				console.log("Chapter data: ", chapterData);
-
-				// setViableChapters(chapterData);
+				//Remove the intro from the list of chapter options.
+				chapterData.shift();
+				setViableChapters(chapterData);
 			})
 			.catch((e: unknown) => console.warn(`Error accessing the chapter data: ${e instanceof Error && e.message}`))
 			.finally(() => {
@@ -199,7 +191,6 @@ export default function BibleForm({ updateNeededChapter, submitHandler, updateBo
 
 	//Only fires if all data is present within the URL based on the URL.
 	useEffect((): void => {
-
 		fetchBibleVersions();
 
 		const book = returnSearchParamValues("book");
@@ -219,15 +210,14 @@ export default function BibleForm({ updateNeededChapter, submitHandler, updateBo
 		}
 
 		if (allDataPresent && formRef.current) {
-
-			console.log('Fire init load ', chapter);
+			console.log("Fire init load ", chapter);
 			updateBibleData();
 			fetchBibleVersionById(version);
 			fetchBooks(version);
 			fetchChapters(version, book);
 			fetchVerses(version, book, chapter);
 			formRef.current.requestSubmit();
-		} 
+		}
 
 		completeInitLoad();
 	}, []);
@@ -245,8 +235,7 @@ export default function BibleForm({ updateNeededChapter, submitHandler, updateBo
 
 		if (!allDataPresent) return;
 
-		console.log('SECONDARY Load ', bibleForm.chapter);
-
+		console.log("SECONDARY Load ", bibleForm.chapter);
 
 		fetchBibleVersionById(bibleForm.version);
 		fetchBooks(bibleForm.version);
@@ -266,28 +255,30 @@ export default function BibleForm({ updateNeededChapter, submitHandler, updateBo
 	useEffect((): void => {
 		const allDataPresent = bibleForm.chapter.length > 0 && bibleForm.book.length > 0 && bibleForm.version.length > 0;
 		if (allDataPresent) {
-			fetchBibleVersionById(bibleForm.version);
-			fetchBooks(bibleForm.version);
-			fetchChapters(bibleForm.version, bibleForm.book);
+			// fetchBibleVersionById(bibleForm.version);
+			// fetchBooks(bibleForm.version);
+			// fetchChapters(bibleForm.version, bibleForm.book);
 			fetchVerses(bibleForm.version, bibleForm.book, bibleForm.chapter);
 		}
 	}, [bibleForm.chapter]);
 
 	useEffect(() => {
 		if (books.length > 1) {
-			// const book = returnSearchParamValues("book");
-
 			const book = bibleForm.book;
 			const selectedBook = getBookFullName(books, book);
 			updateBookName(selectedBook ? selectedBook : book);
 		}
 
 		if (bibleForm.version.length > 0 && bibleForm.book.length > 0) {
-			console.log('Bible version: ', bibleForm.version);
-			console.log('Bible book selected: ', bibleForm.book);
+			console.log("Bible version: ", bibleForm.version);
+			console.log("Bible book selected: ", bibleForm.book);
 			fetchChapters(bibleForm.version, bibleForm.book);
 		}
-	}, [bibleForm.book])
+	}, [bibleForm.book]);
+
+	useEffect((): void => {
+		console.log("VERSES ===== ", verses);
+	}, [verses]);
 
 	return (
 		<div className="border-slate-800 border rounded-md p-5">
@@ -337,7 +328,7 @@ export default function BibleForm({ updateNeededChapter, submitHandler, updateBo
 							optionsID="chapter"
 							placeholderText="Select Chapter"
 							// selectedValue={getSelectTextValue("chapter", viableChapters, returnSearchParamValues)}
-							selectedValue={returnSearchParamValues('chapter')}
+							selectedValue={returnSearchParamValues("chapter")}
 						/>
 
 						<Options
