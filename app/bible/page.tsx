@@ -224,7 +224,7 @@ function PageContent() {
 			startVerse: formData.startVerse,
 			endVerse: formData.endVerse,
 		});
-
+		setDisplayFullChapter(false);
 		setFormSubmitted(true);
 	};
 
