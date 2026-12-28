@@ -1,5 +1,5 @@
 //Methods used to access bible data.
-import { Verses, SelectFields, BibleResponse, Bible, BibleAPIDataResponse, BooksWithChapters, BibleChapterObject, VersesObject, BiblePassageWithMeta, SingleBibleVersion, BooksObject } from "@/lib/definitions";
+import { Verses, SelectFields, BibleResponse, Bible, BibleAPIDataResponse, BooksWithChapters, BibleChapterObject, VersesObject, BiblePassageWithMeta, SingleBibleVersion, BooksObject, BibleChapter } from "@/lib/definitions";
 import { BibleAudio } from "../definitions";
 
 export async function getBibles(): Promise<BibleResponse<Bible[]> | undefined> {
@@ -33,6 +33,22 @@ export async function retrieveBibleChapter(version: string, book: string, chapte
 		return verseJSON;
 	} catch (e: unknown) {
 		console.warn("The following error occurred ", e);
+	}
+}
+
+export async function getFullChapterContent(version: string, chapterID: string): Promise<BibleChapter | undefined> {
+	const url = `${process.env.NEXT_PUBLIC_BIBLE_URL}/bibles/${version}/chapters/${chapterID}`;
+
+	try {
+		const chapter: Response = await fetch(url, {
+			headers: {
+				"api-key": `${process.env.NEXT_PUBLIC_BIBLE_API_KEY}`
+			},
+		});
+		const chapterJSON: BibleChapter = await chapter.json();
+		return chapterJSON;
+	} catch (e: unknown) {
+		console.warn(`The following error occurred ${e instanceof Error && e.message}`);
 	}
 }
 

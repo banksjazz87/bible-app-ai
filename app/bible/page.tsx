@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, JSX, Suspense, useEffectEvent, useRef } from "react";
+import { useState, useEffect, JSX, Suspense, useEffectEvent } from "react";
 import { FieldValues } from "react-hook-form";
 import BibleForm from "./components/BibleForm";
 import { useSearchParams } from "next/navigation";
@@ -14,7 +14,7 @@ import SaveModalForm from "./components/SaveModalForm";
 import DownloadPDFButton from "../account/profile/thread/[slug]/components/DownloadPDFButton";
 import Alert from "../ui/Alert";
 import { useRouter } from "next/navigation";
-import { fetchSelectedPassage, getLastFromParam } from "@/lib/bible/bibleMethods";
+import { fetchSelectedPassage, getLastFromParam, getFullChapterContent } from "@/lib/bible/bibleMethods";
 
 
 const initLLMReqAndOutput: {
@@ -64,6 +64,8 @@ function PageContent() {
 	const [formSubmitted, setFormSubmitted] = useState<boolean>(false);
 	const [biblePassage, setBiblePassage] = useState<string>("");
 	const [bookFullName, setBookFullName] = useState<string>("");
+	const [displayFullChapter, setDisplayFullChapter] = useState<boolean>(false);
+	const [bibleTitle, setBibleTitle] = useState<string>(`${bookFullName} ${getLastFromParam(bibleData.chapter)}:${getLastFromParam(bibleData.startVerse)} - ${getLastFromParam(bibleData.endVerse)}`);
 
 	const router = useRouter();
 	const setLLMReqInit = useEffectEvent((): void => setLLMReqAndOutput(initLLMReqAndOutput));
@@ -128,6 +130,25 @@ function PageContent() {
 
 		}
 	}, [formSubmitted]);
+
+	const setFullChapterTitle = useEffectEvent(() => {
+		const verseOptions = document.querySelectorAll("#endVerse select option");
+		console.log('Last verse option = ', verseOptions[verseOptions.length - 1]);
+		const endVerse = verseOptions.length > 0 ? verseOptions[verseOptions.length - 1].textContent : "";
+		setBibleTitle(`${bookFullName} ${getLastFromParam(bibleData.chapter)}: 1 - ${endVerse}`);
+	});
+
+	const setPassageTitle = useEffectEvent((): void => {
+		setBibleTitle(`${bookFullName} ${getLastFromParam(bibleData.chapter)}:${getLastFromParam(bibleData.startVerse)} - ${getLastFromParam(bibleData.endVerse)}`);
+	});
+
+	useEffect((): void => {
+		if (displayFullChapter) {
+			setFullChapterTitle();
+		} else {
+			setPassageTitle();
+		}
+	}, [displayFullChapter, formSubmitted]);
 
 
 
@@ -223,6 +244,19 @@ function PageContent() {
 		router.push('/account/create-account');
 	}
 
+	//Used to fetch the entire chapter
+	const fetchChapter = async(): Promise<void> => {
+		try {
+			const chapter = await getFullChapterContent(bibleData.version, bibleData.chapter);
+			if (chapter) {
+				setDisplayFullChapter(true);
+				setBiblePassage(chapter.data.content);	
+			}
+		} catch (e: unknown) {
+			console.error(`The following error occurred in retrieving the bible chapter: ${e instanceof Error && e.message}`);
+		}
+	}
+
 	return (
 		<main className="grid grid-cols-3 py-10 gap-10 relative">
 			<section
@@ -270,18 +304,12 @@ function PageContent() {
 					/>
 
 					<div className="flex flex-col gap-4">
-						<h2 className="uppercase font-extrabold text-3xl">{`${bookFullName} ${getLastFromParam(bibleData.chapter)}:${getLastFromParam(bibleData.startVerse)} - ${getLastFromParam(bibleData.endVerse)}`}</h2>
+						<h2 className="uppercase font-extrabold text-3xl">{bibleTitle}</h2>
 
 						<div className="flex flex-row flex-start gap-2" data-html2canvas-ignore>
 							<Button
 								className="hover:cursor-pointer"
-								onClick={(): void =>
-									setBibleData({
-										...bibleData,
-										startVerse: "1",
-										endVerse: currentChapterText.length.toString(),
-									})
-								}
+								onClick={(): Promise<void> => fetchChapter()}
 							>
 								Read Full Chapter
 							</Button>

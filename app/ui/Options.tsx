@@ -28,7 +28,7 @@ export default function Options({ changeHandler, sectionTitle, optionsID, option
 				control={form.control}
 				name={optionsID}
 				render={({ field }) => (
-					<FormItem>
+					<FormItem id={optionsID}>
 						<FormLabel>{sectionTitle}</FormLabel>
 						<FormControl>
 							<Select
